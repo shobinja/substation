@@ -33,28 +33,28 @@ const REPORT_CONFIG = {
     title: 'Tx IR test',
     sheetCandidates: ['Tx_IR', 'Tx_ir', 'TX_IR', 'Tx IR'],
     templateCandidates: ['Template/TX_IR.docx', 'template/TX_IR.docx', './Template/TX_IR.docx'],
-    outputSuffix: 'TX_IR.docx',
+    outputSuffix: '01-IR.docx',
     reportCategory: 'transformer'
   },
   TX_RATIO: {
     title: 'Tx Ratio test',
     sheetCandidates: ['Tx_Ratio', 'Tx_ratio', 'TX_RATIO', 'Tx Ratio'],
     templateCandidates: ['Template/TX_RATIO.docx', 'template/TX_RATIO.docx', './Template/TX_RATIO.docx'],
-    outputSuffix: 'TX_RATIO.docx',
+    outputSuffix: '04-RATIO.docx',
     reportCategory: 'transformer'
   },
   TX_VECTOR: {
     title: 'Tx Vector test',
     sheetCandidates: ['Tx_Vector', 'Tx_vector', 'TX_VECTOR', 'Tx Vector'],
     templateCandidates: ['Template/TX_VECTOR.docx', 'template/TX_VECTOR.docx', './Template/TX_VECTOR.docx'],
-    outputSuffix: 'TX_VECTOR.docx',
+    outputSuffix: '03-VECTOR.docx',
     reportCategory: 'transformer'
   },
   TX_BDV: {
     title: 'Tx BDV test',
     sheetCandidates: ['Tx_BDV', 'Tx BDV', 'Tx_bdv', 'TX_BDV'],
     templateCandidates: ['Template/TX_BDV.docx', 'template/TX_BDV.docx', './Template/TX_BDV.docx'],
-    outputSuffix: 'TX_BDV.docx',
+    outputSuffix: '02-BDV.docx',
     reportCategory: 'transformer'
   },
   ACB: {
@@ -393,7 +393,7 @@ btnSubmit.addEventListener('click', async () => {
             mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
           });
 
-          const txSuffix = txDtlsRows.length > 1 ? `_TX${currentTxNo}_` : '_';
+          const txSuffix = txDtlsRows.length > 1 ? `_${currentTxNo}_` : '_';
           const fileName = `${sanitizedSS}${txSuffix}${config.outputSuffix}`;
           outputZip.file(fileName, docxArrayBuffer);
           totalGenerated++;
