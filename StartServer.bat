@@ -1,4 +1,4 @@
 @echo off
 
-echo "Now open http://localhost:8000 in your browser"
-python -m http.server 8000
+echo "Now open http://localhost:1991 in your private browser"
+python -m http.server 1991
