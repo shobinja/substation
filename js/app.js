@@ -401,13 +401,81 @@ btnSubmit.addEventListener('click', async () => {
           logStep(`✓ Created: ${fileName}`, "success");
         }
 
-      // --- Category 3: Single-Item Reports (RMU, ACB) ---
+     // --- Category 3: ACB Test Report (loop every row, folder = {ss}, file = {ACB_ID}_{ACB_FDR}_{ACB_SL}.docx) ---
+      } else if (reportKey === 'ACB') {
+        logStep(`Processing ${sheetRows.length} ACB row(s) for '${config.title}'...`);
+
+        sheetRows.forEach((acbRow, rowIdx) => {
+          const combinedData = Object.assign({}, baseData, acbRow);
+
+          // Evaluate IR_N condition (accepts true / 'true' / 'ok')
+          const rawIrN = String(combinedData['IR_N'] || combinedData['ir_n'] || '').trim().toLowerCase();
+          const isIrNTrue = rawIrN === 'true' || rawIrN === 'ok';
+
+          // 1. Format IR_N
+          const formattedIrN = isIrNTrue ? '> 1000 MΩ' : '-';
+          combinedData['IR_N'] = formattedIrN;
+          combinedData['ir_n'] = formattedIrN;
+
+          // 2. Format NN based on IR_N condition
+          if (isIrNTrue) {
+            const rawNN = combinedData['NN'] !== undefined ? combinedData['NN'] : (combinedData['nn'] || '');
+            const trimmedNN = String(rawNN).trim();
+            const finalNN = trimmedNN ? `${trimmedNN} µΩ` : '-';
+            combinedData['NN'] = finalNN;
+            combinedData['nn'] = finalNN;
+          } else {
+            combinedData['NN'] = '-';
+            combinedData['nn'] = '-';
+          }
+
+          // Space padding compatibility key if present in template
+          if (combinedData["ACB_I"] !== undefined) {
+            combinedData[" ACB_I"] = combinedData["ACB_I"];
+          }
+
+          // Folder name from {ss} tag (row first, falling back to General sheet)
+          const rowSS = combinedData['ss'] || combinedData['SS'] || commonSS;
+          const folderName = sanitizeForFilename(rowSS) || 'Report';
+
+          // Filename format: {ACB_ID}_{ACB_FDR}_{ACB_SL}.docx
+          const acbId  = sanitizeForFilename(combinedData['ACB_ID']  || combinedData['acb_id']  || '');
+          const acbFdr = sanitizeForFilename(combinedData['ACB_FDR'] || combinedData['acb_fdr'] || '');
+          const acbSl  = sanitizeForFilename(combinedData['ACB_SL']  || combinedData['acb_sl']  || '');
+
+          const nameParts = [
+            combinedData['ACB_ID']  || combinedData['acb_id']  ? acbId  : '',
+            combinedData['ACB_FDR'] || combinedData['acb_fdr'] ? acbFdr : '',
+            combinedData['ACB_SL']  || combinedData['acb_sl']  ? acbSl  : ''
+          ].filter(Boolean);
+
+          const baseFileName = nameParts.length > 0 ? nameParts.join('_') : `ACB_Row_${rowIdx + 3}`;
+          const fileName = `${baseFileName}.docx`;
+
+          const zip = new PizZipConstructor(templateBuffer);
+          const doc = new DocxtemplaterConstructor(zip, {
+            paragraphLoop: true,
+            linebreaks: true,
+            delimiters: { start: '{', end: '}' },
+            nullGetter: () => ""
+          });
+
+          doc.setData(combinedData);
+          doc.render();
+
+          const docxArrayBuffer = doc.getZip().generate({
+            type: "arraybuffer",
+            mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          });
+
+          outputZip.folder(folderName).file(fileName, docxArrayBuffer);
+          totalGenerated++;
+          logStep(`✓ Created: ${folderName}/${fileName}`, "success");
+        });
+
+      // --- Category 4: Single-Item Reports (RMU) ---
       } else {
         const combinedData = Object.assign({}, baseData, sheetRows[0]);
-
-        if (combinedData["ACB_I"] !== undefined) {
-          combinedData[" ACB_I"] = combinedData["ACB_I"];
-        }
 
         const zip = new PizZipConstructor(templateBuffer);
         const doc = new DocxtemplaterConstructor(zip, {
